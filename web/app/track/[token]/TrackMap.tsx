@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { Map as MapLibre, Marker } from 'maplibre-gl'
+import '@/lib/maplibre'
 import { MAPTILER_KEY } from '@/lib/env'
 
 const STYLE = MAPTILER_KEY

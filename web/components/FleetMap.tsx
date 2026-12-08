@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react'
 import { Map as MapLibre, Marker, NavigationControl, Popup, type GeoJSONSource } from 'maplibre-gl'
 import { createClient } from '@/lib/supabase/client'
+import '@/lib/maplibre'
 import { MAPTILER_KEY } from '@/lib/env'
 import type { FleetPoint } from '@/lib/queries'
 

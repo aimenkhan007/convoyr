@@ -64,13 +64,15 @@ export function Sidebar(props: { org: string; user: string; trucks: number }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between bg-navy px-4 py-6 lg:flex">
+      <div className="hidden w-64 shrink-0 bg-navy lg:block">
+      <aside className="sticky top-0 flex h-screen flex-col justify-between px-4 py-6">
         <div>
           <Link href="/app" className="mb-8 block px-2"><Logo /></Link>
           <NavLinks />
         </div>
         <OrgCard {...props} />
       </aside>
+      </div>
 
       <header className="sticky top-0 z-30 flex items-center justify-between bg-navy px-4 py-3 lg:hidden">
         <Link href="/app"><Logo /></Link>

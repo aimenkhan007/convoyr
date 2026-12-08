@@ -157,7 +157,7 @@ function Panel({ load, onClose }: { load: Load; onClose: () => void }) {
 export function DispatchBoard({ loads: initial, initialSelected }: { loads: Load[]; initialSelected?: string }) {
   const [loads, setLoads] = useState(initial)
   const [filter, setFilter] = useState<Equipment | 'all'>('all')
-  const [selected, setSelected] = useState<string | undefined>(initialSelected ?? initial.find((l) => l.status === 'unassigned')?.id)
+  const [selected, setSelected] = useState<string | undefined>(initialSelected ?? [...initial].filter((l) => l.status === 'unassigned').sort((a, b) => a.ref.localeCompare(b.ref))[0]?.id)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor))
 
   // A server refresh (Realtime) replaces local state
