@@ -1,0 +1,31 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@theme {
+  --color-navy: #0b1220;
+  --color-navy-2: #141c2e;
+  --color-navy-3: #1d2740;
+  --color-amber: #f59e0b;
+  --color-amber-dark: #d97706;
+  --color-brand-blue: #2563eb;
+  --color-canvas: #f4f6fa;
+  --color-line: #e3e7ef;
+  --color-ink: #0b1220;
+  --color-muted: #5b6577;
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
+}
+
+html { -webkit-font-smoothing: antialiased; }
+body { color: var(--color-ink); }
+
+.card { @apply rounded-2xl border border-line bg-white; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60; }
+.btn-amber { @apply bg-amber text-navy hover:bg-amber-dark; }
+.btn-navy { @apply bg-navy text-white hover:bg-navy-3; }
+.btn-outline { @apply border border-line bg-white text-ink hover:bg-canvas; }
+.label { @apply text-xs font-semibold uppercase tracking-wide text-muted; }
+.input { @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15; }
+
+.maplibregl-popup-content { @apply rounded-lg bg-navy px-2.5 py-1.5 text-xs font-semibold text-white shadow-none; }
+.maplibregl-popup-tip { display: none; }
