@@ -1,6 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
+import { isConfigured } from '@/lib/env'
 import { deliveryOf, isActive, isLate, pickupOf } from '@/lib/format'
 import type { Driver, Load, Truck } from '@/lib/types'
 
@@ -10,6 +11,7 @@ export const LOAD_LIST =
   'stops(*), documents(id, kind)'
 
 export const getMe = cache(async () => {
+  if (!isConfigured) return null
   const supabase = await createClient()
   const { data } = await supabase.auth.getClaims()
   const uid = data?.claims?.sub
