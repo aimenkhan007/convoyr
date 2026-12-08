@@ -1,0 +1,10 @@
+{
+  "name": "convoyr",
+  "private": true,
+  "scripts": {
+    "supabase": "supabase"
+  },
+  "devDependencies": {
+    "supabase": "^3.5.0"
+  }
+}
