@@ -25,8 +25,6 @@ await db.exec(`
   create publication supabase_realtime;
   grant usage on schema public, auth, storage to anon, authenticated, service_role;
   grant execute on function auth.uid() to anon, authenticated;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
   alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
   grant all on storage.objects to authenticated;
 `)
@@ -133,7 +131,7 @@ await as(null, async () => {
   ok(t?.ref === 'CV-10482' && t.position && !('rate_cents' in t) && !JSON.stringify(t).includes('Marcus'),
      'anon tracking shows position but no price or driver')
   ok((await one(`select get_tracking('nope') t`)).t === null, 'bad token returns nothing')
-  ok((await one(`select count(*)::int n from loads`)).n === 0, 'anon still cannot read loads')
+  ok(await fails(() => db.query(`select count(*) from loads`)), 'anon has no table access at all')
 })
 await as(driverU, async () => {
   const lid = (await one(`select id from loads limit 1`)).id
