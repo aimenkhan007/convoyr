@@ -111,6 +111,37 @@ await as(driverU, async () => {
      'driver cannot ping as someone else')
 })
 
+
+// Phase 7: invoice trigger, simulator, public tracking
+ok((await one(`select count(*)::int n from invoices i join loads l on l.id = i.load_id where l.ref = 'CV-10482'`)).n === 1,
+   'POD upload created an invoice for CV-10482')
+ok((await one(`select count(*)::int n from load_events e join loads l on l.id = e.load_id where l.ref = 'CV-10482' and e.message like 'POD received%'`)).n === 1,
+   'invoice event logged')
+await db.exec(`select reset_demo()`)
+const before = await one(`select last_lat, last_lng, drive_minutes_left from drivers where full_name = 'Elena Petrova'`)
+const moved = (await one(`select simulate_trucks() n`)).n
+const after = await one(`select last_lat, last_lng, drive_minutes_left from drivers where full_name = 'Elena Petrova'`)
+ok(moved >= 8 && (before.last_lat !== after.last_lat || before.last_lng !== after.last_lng), `simulator moved ${moved} trucks`)
+ok(after.drive_minutes_left === before.drive_minutes_left - 1, 'simulator burns a minute of drive time')
+await db.exec(`update loads set eta = now() - interval '1 minute' where ref = 'CV-10489'`)
+await db.exec(`select simulate_trucks()`)
+ok((await one(`select status from loads where ref = 'CV-10489'`)).status === 'at_delivery', 'simulator moves a finished trip to at_delivery')
+const token = (await one(`select tracking_token from loads where ref = 'CV-10482'`)).tracking_token
+await as(null, async () => {
+  await db.exec(`set role anon`)
+  const t = (await one(`select get_tracking($1) t`, [token])).t
+  ok(t?.ref === 'CV-10482' && t.position && !('rate_cents' in t) && !JSON.stringify(t).includes('Marcus'),
+     'anon tracking shows position but no price or driver')
+  ok((await one(`select get_tracking('nope') t`)).t === null, 'bad token returns nothing')
+  ok((await one(`select count(*)::int n from loads`)).n === 0, 'anon still cannot read loads')
+})
+await as(driverU, async () => {
+  const lid = (await one(`select id from loads limit 1`)).id
+  await db.query(`select driver_set_status($1, 'at_delivery')`, [lid])
+  await db.query(`select driver_note($1, 'Pallet 3 crushed')`, [lid])
+  ok((await one(`select count(*)::int n from load_events where message like '%Pallet 3 crushed'`)).n === 1, 'driver can add a note')
+})
+
 if (process.env.EXTRA) await import(process.env.EXTRA).then((m) => m.default({ db, one, as, ok, fails }))
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed')

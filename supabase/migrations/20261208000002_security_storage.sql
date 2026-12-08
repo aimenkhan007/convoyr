@@ -89,7 +89,12 @@ begin
   end if;
 
   update loads set status = nxt,
-    eta = case when nxt in ('at_delivery','delivered') then coalesce(least(eta, now()), now()) else eta end
+    eta = case
+      when nxt in ('at_delivery','delivered') then coalesce(least(eta, now()), now())
+      -- leaving pickup with a stale ETA: re-plan at 50 mph so the map has a trip to show
+      when nxt = 'in_transit' and (eta is null or eta < now() + interval '30 minutes')
+        then now() + make_interval(mins => greatest(30, coalesce(miles, 100) * 60 / 50))
+      else eta end
   where id = l.id;
 
   if nxt = 'at_pickup' then
