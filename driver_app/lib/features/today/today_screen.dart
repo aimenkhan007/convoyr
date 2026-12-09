@@ -211,10 +211,9 @@ class _StatusButtonState extends ConsumerState<_StatusButton> {
   Widget build(BuildContext context) => SizedBox(
         height: 64,
         child: FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF1F5F9), foregroundColor: AppColors.navy),
           onPressed: _busy ? null : _go,
           child: _busy
-              ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
+              ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.navy))
               : Text(widget.load.actionLabel),
         ),
       );

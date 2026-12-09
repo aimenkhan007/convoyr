@@ -71,7 +71,7 @@ class LoadDetail {
         'assigned' => "I've arrived at pickup",
         'at_pickup' => 'Loaded, departing',
         'in_transit' => "I've arrived at delivery",
-        'at_delivery' => 'Complete delivery',
+        'at_delivery' => 'Capture proof of delivery',
         _ => '',
       };
 
