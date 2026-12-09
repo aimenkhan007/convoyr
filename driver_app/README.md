@@ -1,17 +1,26 @@
-# convoyr_driver
+# Convoyr Driver
 
-A new Flutter project.
+Flutter app for drivers, sharing the Supabase backend with the dispatcher web app. Live web build: https://convoyr-driver.vercel.app (tap "Use demo driver").
 
-## Getting Started
+![Today screen](../docs/screenshots/driver-today.png)
 
-This project is a starting point for a Flutter application.
+- **Today:** current load, next stop with navigation and a call button, hours-of-service rings (drive, shift, cycle).
+- **One button per status step.** The app calls `driver_set_status()`, which only allows the next step and needs a POD before "delivered".
+- **Proof of delivery:** photos, receiver name and signature, uploaded to a private Storage bucket. The upload creates the invoice in the database.
+- **Live location:** `driver_ping()` while a load is active. The dispatcher's map updates through Realtime.
+- **Loads, Docs, Pay** tabs. Drivers only ever see their own loads (row-level security).
 
-A few resources to get you started if this is your first Flutter project:
+Stack: Flutter 3, Riverpod, go_router, supabase_flutter, geolocator, image_picker, signature.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Run
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Config comes in through `--dart-define`, so no keys live in the source:
+
+```bash
+flutter run \
+  --dart-define=SUPABASE_URL=https://<ref>.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=<publishable key> \
+  --dart-define=DEMO_DRIVER_EMAIL=... --dart-define=DEMO_DRIVER_PASSWORD=...
+```
+
+Or `../scripts/build-driver-web.sh` to build the web version from the repo's `.env.local`.

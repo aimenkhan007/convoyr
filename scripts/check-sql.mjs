@@ -79,11 +79,26 @@ await as(dispatch, async () => {
   ok((await one(`select driver_id from loads where ref = 'CV-10490'`)).driver_id === null, 'moving back to unassigned clears driver')
 })
 
+const orgALoad = (await one(`select id from loads where ref = 'CV-10490'`)).id
 await as(bUser, async () => {
   const r = await one(`select count(*)::int n from loads`)
   ok(r.n === 1, `org B sees only its own ${r.n} load`)
   ok((await one(`select count(*)::int n from trucks`)).n === 0, 'org B sees zero org A trucks')
+  // Write attacks: org B knows an org A load id and tries to change it
+  const upd = await db.query(`update loads set rate_cents = 1 where id = $1 returning id`, [orgALoad])
+  const del = await db.query(`delete from loads where id = $1 returning id`, [orgALoad])
+  ok(upd.rows.length === 0 && del.rows.length === 0, 'org B cannot update or delete org A loads')
+  ok(await fails(() => db.query(`insert into loads (org_id, ref, customer_id, equipment, rate_cents) values ('00000000-0000-0000-0000-000000000001', 'EVIL-1', '00000000-0000-0000-0000-0000000000c1', 'dry_van', 1)`)),
+     'org B cannot insert rows into org A')
+  ok(await fails(() => db.query(`select assign_driver($1, (select id from drivers limit 1))`, [orgALoad])),
+     'org B cannot assign drivers to org A loads')
+  ok(await fails(() => db.query(`insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-0000-0000-000000000001/x/pod.jpg')`)),
+     'org B cannot upload into org A file folder')
+  ok(await fails(() => db.query(`update profiles set org_id = '00000000-0000-0000-0000-000000000001' where id = auth.uid() returning id`).then((r) => { if (!r.rows.length) throw new Error('no-op') })),
+     'org B cannot move itself into org A')
 })
+const untouched = await one(`select rate_cents from loads where id = $1`, [orgALoad])
+ok(untouched.rate_cents > 1, 'org A load unchanged after the attacks')
 
 await as(null, async () => {
   ok((await one(`select count(*)::int n from loads`)).n === 0, 'signed-out user sees no loads')
