@@ -82,7 +82,7 @@ web/          Next.js dispatcher app (+ public /track/[token] page)
 driver_app/   Flutter driver app
 supabase/     migrations (schema, RLS, demo data, ranking, simulator), edge function
 scripts/      SQL test harness, demo user setup, builds and deploy
-docs/         build guide and design screens
+docs/         screenshots and design mockups
 ```
 
 ## Run it locally

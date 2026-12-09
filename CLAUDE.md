@@ -5,7 +5,7 @@ Trucking dispatch portfolio demo. One repo, three parts sharing one Supabase pro
 - `web/` Next.js (App Router, TypeScript, Tailwind v4) for dispatchers. npm, not pnpm.
 - `driver_app/` Flutter app for drivers (web build is deployed for the demo).
 - `supabase/` migrations, edge function `simulate-trucks`, `config.jsonc`.
-- `docs/` build guide PDF (`BUILD_GUIDE.pdf`), design screenshots in `docs/design/`.
+- `docs/` screenshots in `docs/screenshots/`, design mockups in `docs/design/`. `docs/BUILD_GUIDE.pdf` is local only (gitignored).
 
 ## Rules
 - Never print or commit keys. Secrets live in `web/.env.local` and `.env.local` (gitignored).
